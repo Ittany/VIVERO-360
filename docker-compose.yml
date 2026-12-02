@@ -1,0 +1,36 @@
+services:
+  web:
+    build: .
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+    ports:
+      - "8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - vivero_network
+
+  db:
+    image: postgres:15
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vivero_network
+
+volumes:
+  postgres_data:
+
+networks:
+  vivero_network:
+    driver: bridge
